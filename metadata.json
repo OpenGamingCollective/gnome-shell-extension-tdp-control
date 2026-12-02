@@ -1,5 +1,6 @@
 {
   "uuid": "tdp-control@opengamingcollective.org",
+  "gettext-domain": "tdp-control@opengamingcollective.org",
   "name": "TDP Control",
   "description": "Adds a quick settings toggle for performance profiles, TDP limit and manual GPU clock, backed by steamos-manager (steamosctl).",
   "shell-version": ["48", "49", "50", "51"],
