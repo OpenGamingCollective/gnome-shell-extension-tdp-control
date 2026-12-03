@@ -1,0 +1,77 @@
+# Polish translation for TDP Control GNOME Shell extension.
+# Copyright (C) 2026 OpenGamingCollective
+# This file is distributed under the same license as the tdp-control package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: tdp-control@opengamingcollective.org\n"
+"Report-Msgid-Bugs-To: https://github.com/OpenGamingCollective/gnome-shell-extension-tdp-control/issues\n"
+"POT-Creation-Date: 2026-12-02 13:00+0000\n"
+"PO-Revision-Date: 2026-12-02 13:00+0000\n"
+"Last-Translator: Kamil\n"
+"Language-Team: Polish\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#: extension.js:51
+msgid "Quiet"
+msgstr "Cichy"
+
+#: extension.js:64
+msgid "Unknown"
+msgstr "Nieznany"
+
+#: extension.js:258 extension.js:449 extension.js:453
+msgid "TDP"
+msgstr "TDP"
+
+#: extension.js:260
+msgid "Open TDP and performance profile menu"
+msgstr "Otwórz menu TDP i profilu wydajności"
+
+#: extension.js:269
+msgid "Power"
+msgstr "Zasilanie"
+
+#: extension.js:282
+msgid "Manual TDP Limit"
+msgstr "Ręczny limit TDP"
+
+#: extension.js:290
+msgid "TDP Limit"
+msgstr "Limit TDP"
+
+#. Translators: %d is a wattage, IE "15 W"
+#: extension.js:292 extension.js:432
+#, c-format
+msgid "%d W"
+msgstr "%d W"
+
+#: extension.js:301
+msgid "Manual GPU Clock"
+msgstr "Ręczne taktowanie GPU"
+
+#: extension.js:309
+msgid "GPU Frequency"
+msgstr "Częstotliwość GPU"
+
+#. Translators: %d is a GPU clock frequency, IE "1600 MHz"
+#: extension.js:311 extension.js:433
+#, c-format
+msgid "%d MHz"
+msgstr "%d MHz"
+
+#: extension.js:438 extension.js:442
+msgid "Power Profile"
+msgstr "Profil zasilania"
+
+#: extension.js:450 extension.js:458
+msgid "Automatic"
+msgstr "Automatycznie"
+
+#: extension.js:457 extension.js:461
+msgid "GPU Clock"
+msgstr "Taktowanie GPU"
