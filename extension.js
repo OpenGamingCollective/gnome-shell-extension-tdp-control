@@ -265,6 +265,7 @@ class TdpToggle extends QuickMenuToggle {
         this._lastProfile = null;
         this._syncingTdpSwitch = false;
         this._syncingGpuSwitch = false;
+        this._boundsRefreshId = 0;
 
         this.menu.setHeader(FALLBACK_ICON, _('Power'));
 
@@ -272,8 +273,18 @@ class TdpToggle extends QuickMenuToggle {
         this.menu.addMenuItem(this._profileItem);
 
         this.menu.connect('open-state-changed', (menu, isOpen) => {
-            if (!isOpen)
+            this._stopBoundsRefresh();
+            if (!isOpen) {
                 this._collapseProfiles();
+                return;
+            }
+
+            // The charger can be connected or removed with the menu open.
+            this._client.refreshTdpBounds();
+            this._boundsRefreshId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
+                this._client.refreshTdpBounds();
+                return GLib.SOURCE_CONTINUE;
+            });
         });
 
         this._tdpSeparator = new PopupMenu.PopupSeparatorMenuItem();
@@ -320,6 +331,13 @@ class TdpToggle extends QuickMenuToggle {
 
         this._changedId = this._client.connect('changed', () => this._sync());
         this._sync();
+    }
+
+    _stopBoundsRefresh() {
+        if (this._boundsRefreshId) {
+            GLib.source_remove(this._boundsRefreshId);
+            this._boundsRefreshId = 0;
+        }
     }
 
     _onClicked() {
@@ -466,6 +484,7 @@ class TdpToggle extends QuickMenuToggle {
     }
 
     destroy() {
+        this._stopBoundsRefresh();
         if (this._changedId) {
             this._client.disconnect(this._changedId);
             this._changedId = 0;

@@ -69,6 +69,7 @@ export const SteamOSManagerClient = GObject.registerClass({
         this.tdp = 0;
         this.tdpMin = 0;
         this.tdpMax = 0;
+        this._boundsRead = null;
         this.tdpEnabled = this._settings.get_boolean('tdp-enabled');
         this._rememberedTdp = this._settings.get_uint('tdp-limit');
         this._rememberedProfile = this._settings.get_string('tdp-profile');
@@ -189,6 +190,7 @@ export const SteamOSManagerClient = GObject.registerClass({
                     return;
                 if (interfaces.includes(TDP_IFACE)) {
                     this.hasTdp = false;
+                    this._boundsRead = null;
                     this._tdpRestored = false;
                 }
                 if (interfaces.includes(PROFILE_IFACE)) {
@@ -241,6 +243,8 @@ export const SteamOSManagerClient = GObject.registerClass({
                 this.suggestedProfile = props.SuggestedDefaultPerformanceProfile;
         } else if (iface === TDP_IFACE) {
             // The bounds have to land before the limit is judged against them
+            if ('TdpLimitMin' in props || 'TdpLimitMax' in props)
+                this._boundsRead = null;
             if ('TdpLimitMin' in props)
                 this.tdpMin = props.TdpLimitMin;
             if ('TdpLimitMax' in props)
@@ -269,6 +273,45 @@ export const SteamOSManagerClient = GObject.registerClass({
             if ('ManualGpuClockMax' in props)
                 this.gpuClockMax = props.ManualGpuClockMax;
         }
+    }
+
+    // Some devices change the bounds on AC power even though steamos-manager
+    // marks them as const. Read both together without replaying TdpLimit as
+    // an external change, which could enable manual control or settle a write.
+    refreshTdpBounds() {
+        if (!this.hasTdp || this._boundsRead)
+            return;
+
+        const request = {};
+        this._boundsRead = request;
+        this._connection.call(
+            BUS_NAME, OBJECT_PATH, PROPS_IFACE, 'GetAll',
+            new GLib.Variant('(s)', [TDP_IFACE]),
+            new GLib.VariantType('(a{sv})'),
+            Gio.DBusCallFlags.NO_AUTO_START, 2000, this._cancellable,
+            (connection, res) => {
+                const current = this._boundsRead === request;
+                if (current)
+                    this._boundsRead = null;
+
+                let props;
+                try {
+                    props = connection.call_finish(res).recursiveUnpack()[0];
+                } catch (e) {
+                    if (current)
+                        this._logError('Reading TDP bounds failed', e);
+                    return;
+                }
+
+                const {TdpLimitMin: min, TdpLimitMax: max} = props;
+                if (!current || min === undefined || max === undefined ||
+                    (min === this.tdpMin && max === this.tdpMax))
+                    return;
+
+                this.tdpMin = min;
+                this.tdpMax = max;
+                this.emit('changed');
+            });
     }
 
     // The reported clock only means anything while the level is manual
